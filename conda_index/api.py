@@ -18,7 +18,9 @@ def update_index(
     current_index_versions=None,
     write_run_exports=False,
     repodata_v3=False,
+    cache_dir=None,
 ):
+    """Index channels, optionally storing one channel's cache in ``cache_dir``."""
     import os
 
     from . import yaml
@@ -31,6 +33,8 @@ def update_index(
     assert output_dir is None or len(dir_paths) == 1, (
         "Cannot combine output_dir with multiple paths"
     )
+    if cache_dir is not None and len(dir_paths) != 1:
+        raise ValueError("Cannot combine cache_dir with multiple paths")
 
     if isinstance(current_index_versions, str):
         with open(current_index_versions) as f:
@@ -40,6 +44,7 @@ def update_index(
         update_index(
             path,
             output_dir=output_dir,
+            cache_dir=cache_dir,
             check_md5=check_md5,
             channel_name=channel_name,
             patch_generator=patch_generator,
