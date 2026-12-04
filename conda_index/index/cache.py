@@ -154,6 +154,7 @@ class BaseCondaIndexCache(metaclass=abc.ABCMeta):
         include_stages: list[str] = [],
         package_extensions: tuple[str, ...] = CONDA_PACKAGE_EXTENSIONS,
         update_only: bool = False,
+        cache_root: Path | str | None = None,
     ):
         """
         channel_root: directory containing platform subdir's, e.g. /clones/conda-forge
@@ -162,12 +163,16 @@ class BaseCondaIndexCache(metaclass=abc.ABCMeta):
         channel_url: base url if fs is used; optional.
         upstream_stage: default stage from 'stat' table used to track available packages. Default is 'fs'.
         update_only: skip "delete from stat where stage='fs'" operation.
+        cache_root: directory containing per-subdir metadata caches. Defaults to channel_root.
         """
 
         self.subdir = subdir
         self.channel_root = Path(channel_root)
         self.subdir_path = Path(channel_root, subdir)
-        self.cache_dir = Path(channel_root, subdir, ".cache")
+        self.cache_root = (
+            Path(cache_root) if cache_root is not None else self.channel_root
+        )
+        self.cache_dir = self.cache_root / subdir / ".cache"
         self.upstream_stage = upstream_stage
         self.include_stages = include_stages
         self.package_extensions = package_extensions

@@ -144,11 +144,15 @@ def update_index(
     write_run_exports=False,
     html_dependencies=False,
     repodata_v3=False,
+    cache_dir: Path | str | None = None,
 ):
     """
     High-level interface to ``ChannelIndex``. Index all subdirs under
     ``dir_path``. Output to `output_dir`, or under the input directory if
     `output_dir` is not given. Writes updated ``channeldata.json``.
+
+    Store metadata caches under ``cache_dir`` when provided, otherwise under
+    ``dir_path``. Use a separate cache directory for each channel.
 
     The input ``dir_path`` should at least contain a directory named ``noarch``.
     The path tree therein is treated as a full channel, with a level of subdirs,
@@ -176,6 +180,7 @@ def update_index(
         deep_integrity_check=check_md5,
         debug=debug,
         output_root=output_dir,
+        cache_root=cache_dir,
         write_bz2=write_bz2,
         write_zst=write_zst,
         write_run_exports=write_run_exports,
@@ -395,6 +400,7 @@ class ChannelIndex:
     :param channel_name: Name of channel; defaults to last path segment of channel_root.
     :param subdirs: subdirs to index.
     :param output_root: Path to write repodata.json etc; defaults to channel_root.
+    :param cache_root: Path to store per-subdir metadata caches. Defaults to channel_root. Use a separate root for each channel.
     :param channel_url: fsspec URL where package files live. If provided, channel_root will only be used for cache and index output.
     :param fs: ``MinimalFS`` instance to be used with channel_url. Wrap fsspec AbstractFileSystem with ``conda_index.index.fs.FsspecFS(fs)``.
     :param base_url: Add ``base_url/<subdir>`` to repodata.json to be able to host packages separate from repodata.json
@@ -435,6 +441,7 @@ class ChannelIndex:
         cache_kwargs=None,
         update_only=False,
         repodata_v3=False,
+        cache_root: Path | str | None = None,
     ):
         if threads is None:
             threads = MAX_THREADS_DEFAULT
@@ -470,7 +477,9 @@ class ChannelIndex:
         self.update_only = update_only
         self.repodata_v3 = repodata_v3
 
-        self.cache_kwargs = cache_kwargs
+        self.cache_kwargs = dict(cache_kwargs or {})
+        if cache_root is not None:
+            self.cache_kwargs["cache_root"] = Path(cache_root)
 
         now_dt = datetime.now(tz=UTC)
         self.created_at = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -484,7 +493,7 @@ class ChannelIndex:
             channel_url=self.channel_url,
             upstream_stage=self.upstream_stage,
             update_only=self.update_only,
-            **self.cache_kwargs or {},
+            **self.cache_kwargs,
         )  # type: ignore
         cache.indexed_timestamp = self.indexed_timestamp
         if cache.cache_is_brand_new:
@@ -523,7 +532,6 @@ class ChannelIndex:
 
             def extract_args():
                 for subdir in subdirs:
-                    # .cache is currently in channel_root not output_root
                     _ensure_valid_channel(self.channel_root, subdir)
                     subdir_path = join(self.channel_root, subdir)
                     yield (subdir, verbose, progress, subdir_path)
