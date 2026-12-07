@@ -1159,7 +1159,7 @@ class ChannelIndex:
         # This is more deterministic than, but slower than the old "newest
         # timestamp across all versions if no run_exports", unsatisfying
         # when old versions get new builds. When channeldata.json is not
-        # being built from scratch the speed difference is not noticable.
+        # being built from scratch the speed difference is not noticeable.
 
         def newest_by_name_and_version(all_repodata_packages):
             namever = {}

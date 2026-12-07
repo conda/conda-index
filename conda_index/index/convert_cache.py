@@ -327,7 +327,7 @@ def merge_index_cache(channel_root, output_db="merged.db"):
         combined_db.execute("ATTACH DATABASE ? AS subdir", (cache_db,))
 
         for table in TABLE_NAMES:
-            # does sqlite do less work explicity avoiding "replace when row
+            # does sqlite do less work explicitly avoiding "replace when row
             # would not have changed"
             column = {"icon": "icon_png"}.get(table, table)
             if table == "icon":  # very rare

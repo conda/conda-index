@@ -864,7 +864,7 @@ def test_index_of_updated_package(testing_workdir):
         testing_workdir, subdirs=["osx-64"], verbose=True, threads=1
     )
 
-    # indexed and fs mtime did not match; index wil be re-populated.
+    # indexed and fs mtime did not match; index will be re-populated.
     with index_cache.db as db:
         assert not any(
             row["index_json"] == dummy_index_json
@@ -899,7 +899,7 @@ def test_stat_cache_used(testing_workdir, mocker):
     cph_extract.assert_not_called()
 
 
-@pytest.mark.skip(reason="No longer re-use cache between .tar.bz2 and .conda")
+@pytest.mark.skip(reason="No longer reuse cache between .tar.bz2 and .conda")
 def test_new_pkg_format_preferred(testing_workdir, mocker):
     """Test that in one pass, the .conda file is extracted before the .tar.bz2, and the .tar.bz2 uses the cache"""
     test_package_path = join(
@@ -923,7 +923,7 @@ def test_new_pkg_format_preferred(testing_workdir, mocker):
         testing_workdir, channel_name="test-channel", debug=True
     )
 
-    # conda-index standalone REMOVES the re-use info between .conda/.tar.bz2 feature
+    # conda-index standalone REMOVES the reuse info between .conda/.tar.bz2 feature
     # other speedups should even us out, but this feature could be brought back.
     cph_extract.assert_any_call(test_package_path + ".conda")
     cph_extract.assert_any_call(test_package_path + ".tar.bz2")
