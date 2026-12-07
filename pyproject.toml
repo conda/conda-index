@@ -60,6 +60,10 @@ test = [
 [project.urls]
 Home = "https://github.com/conda/conda-index"
 
+[tool.codespell]
+ignore-words-list = "rever,"
+skip = ".git"
+
 [tool.coverage.report]
 exclude_lines = [
   "# pragma: no cover",

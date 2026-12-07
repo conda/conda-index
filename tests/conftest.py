@@ -188,7 +188,7 @@ def index_data(tmp_path: Path):
     """
     Copy tests/index_data to avoid writing cache to repository.
 
-    Could be made session-scoped if we don't mind re-using the index cache
+    Could be made session-scoped if we don't mind reusing the index cache
     during tests.
     """
     index_data = Path(__file__).parents[0] / "index_data"

@@ -1,5 +1,5 @@
 """
-Tests for abstact BaseCondaIndexCache.
+Tests for abstract BaseCondaIndexCache.
 """
 
 from __future__ import annotations

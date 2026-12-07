@@ -288,7 +288,7 @@ class BaseCondaIndexCache(metaclass=abc.ABCMeta):
             mtime = stat_result.st_mtime
         retval = fn, mtime, size, None
 
-        # we no longer re-use the .conda cache for .tar.bz2; faster conda
+        # we no longer reuse the .conda cache for .tar.bz2; faster conda
         # extraction should preserve enough performance
         try:
             log.debug("cache %s/%s", subdir, fn)
