@@ -14,7 +14,8 @@ dependencies before doing an install.
 By default the metadata is output to the same directory tree as the channel
 directory but it can be output to a separate tree with the `--output <output>`
 parameter. The metadata cache is placed with the packages, in `.cache` folders
-under each platform subdirectory.
+under each platform subdirectory by default. Use `--cache-dir <cache-root>` to
+store the cache separately.
 
 After `conda-index` has finished, its output can be used as a channel `conda
 install -c file:///path/to/output ...` or would typically be placed on a web
@@ -26,6 +27,34 @@ server.
 python -m conda_index <path to channel directory>
 ```
 An equivalent `conda` subcommand, `conda index`, is also available.
+
+## Store the cache separately
+
+`--cache-dir <cache-root>` stores each platform's SQLite database at
+`<cache-root>/<subdir>/.cache/cache.db`. Use a separate cache root for each channel
+and reuse it on subsequent runs to avoid extracting unchanged packages again.
+Existing caches are not moved automatically. An empty cache root is populated
+from the package files on the first run.
+
+For packages on an S3 FUSE mount, keep the cache and generated metadata on a local
+filesystem:
+
+```sh
+python -m conda_index /mnt/s3/my-channel \
+  --cache-dir /var/cache/conda-index/my-channel \
+  --output /var/tmp/conda-index/my-channel
+```
+
+The source channel must contain the platform directories to index, including
+`noarch`. With those directories in place, the source can be read-only. After
+indexing finishes, upload the generated metadata from the output directory to
+the corresponding channel directories in S3.
+
+`--output` controls where generated metadata is written independently of
+`--cache-dir`. Without `--output`, metadata is written alongside the packages.
+Python callers can pass `cache_root` to `ChannelIndex`, or `cache_dir` to
+`conda_index.index.update_index` and `conda_index.api.update_index`. The latter
+accepts only one channel when `cache_dir` is set.
 
 ## Run for debugging
 
