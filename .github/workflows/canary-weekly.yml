@@ -9,8 +9,12 @@ concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   linux:
+    name: Linux
     # - this is a fork and manually-triggered, or
     # - this is the main repo, and
     # - we are on the main (or feature) branch
@@ -41,6 +45,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Miniconda
         uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
@@ -89,6 +94,7 @@ jobs:
           jobs: ${{ toJSON(needs) }}
 
   report-failure:
+    name: Report test failure
     needs: [linux]
     if: >-
       always()
@@ -99,15 +105,18 @@ jobs:
     steps:
       - name: Report test failure
         env:
-          GH_TOKEN: ${{ secrets.AUTO_REPORT_TEST_FAILURE }}
+          GH_TOKEN: ${{ secrets.AUTO_REPORT_TEST_FAILURE }} # zizmor: ignore[secrets-outside-env] Failure-report token; environment policy unchanged.
           BRANCH: ${{ github.ref_name }}
+          WORKFLOW: ${{ github.workflow }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
         run: |
-          TITLE="${{ github.workflow }} failed \`${BRANCH}\`"
-          BODY="The ${{ github.workflow }} workflow failed on ${BRANCH} at $(date -u '+%Y-%m-%d %H:%M') UTC
+          TITLE="${WORKFLOW} failed \`${BRANCH}\`"
+          BODY="The ${WORKFLOW} workflow failed on ${BRANCH} at $(date -u '+%Y-%m-%d %H:%M') UTC
 
-          Full run: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          Full run: https://github.com/${REPOSITORY}/actions/runs/${RUN_ID}"
           existing=$(gh issue list \
-            --repo "${{ github.repository }}" \
+            --repo "${REPOSITORY}" \
             --state open \
             --search "\"${TITLE}\" in:title label:source::auto sort:created-desc" \
             --limit 1 \
@@ -115,11 +124,11 @@ jobs:
             --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             gh issue comment "$existing" \
-              --repo "${{ github.repository }}" \
+              --repo "${REPOSITORY}" \
               --body "$BODY"
           else
             gh issue create \
-              --repo "${{ github.repository }}" \
+              --repo "${REPOSITORY}" \
               --title "$TITLE" \
               --body "$BODY" \
               --label "¡blocking!,type::bug,type::testing,source::auto"
