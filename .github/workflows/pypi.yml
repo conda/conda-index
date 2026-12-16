@@ -57,7 +57,7 @@ jobs:
     if: github.event_name == 'release'
     needs: [build]
     permissions:
-      id-token: write
+      id-token: write # Required for trusted publishing to PyPI.
     environment:
       name: pypi
       url: https://pypi.org/p/conda-index
