@@ -36,6 +36,7 @@ from ..utils import (
 )
 from . import rss, sqlitecache
 from .fs import FileInfo
+from .matchspec import v3_record
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -868,7 +869,7 @@ class ChannelIndex:
                         continue
                     key = f"{name}-{version}-{build}"
 
-                v3[section][key] = record
+                v3[section][key] = v3_record(record)
 
         return v3
 

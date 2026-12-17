@@ -55,6 +55,12 @@ structure:
 }
 ```
 
+## MatchSpec strings
+
+v3 `depends`, `constrains`, and `extra_depends` use [CEP 48](https://conda.org/learn/ceps/cep-0048/)
+MatchSpecs: a bare name stays bare (`python`); anything else is
+`python[version=">=3.8"]`. Classic `packages` and `packages.conda` are unchanged.
+
 ## Indexed timestamps
 
 Following [CEP 47](https://conda.org/learn/ceps/cep-0047/), every package
