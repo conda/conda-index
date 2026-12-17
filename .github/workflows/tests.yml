@@ -21,6 +21,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: conda-index (${{ matrix.python-version }}, ${{ matrix.os }}${{ matrix.postgresql }})
@@ -42,6 +45,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: 🔎 Check IP
         run: |
@@ -57,16 +61,22 @@ jobs:
       # does the fact that conda-index is now a conda-build dependency cause
       # issues here, since an older version will already be installed?
       - name: Source Scripts
+        env:
+          PYTEST_MARKER: ${{ matrix.postgresql == '' && 'not needs_postgresql' || '' }}
         run: |
           pip install -e .[test]
           conda info
-          pytest --cov ${{ matrix.postgresql == '' && '-m "not needs_postgresql"' || '' }}
+          if [ -n "${PYTEST_MARKER}" ]; then
+            pytest --cov -m "${PYTEST_MARKER}"
+          else
+            pytest --cov
+          fi
 
       - name: Upload Coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           flags: ${{ runner.os }},${{ runner.arch }},${{ matrix.python-version }}
-          token: ${{ secrets.CODECOV_TOKEN }} # required
+          token: ${{ secrets.CODECOV_TOKEN }} # zizmor: ignore[secrets-outside-env] Codecov upload token; environment policy unchanged.
 
   analyze:
     name: Analyze test results

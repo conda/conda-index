@@ -13,14 +13,19 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.release.tag_name || github.ref }}
   cancel-in-progress: ${{ github.event_name != 'release' }}
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Build distributions
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-tags: true
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -47,11 +52,12 @@ jobs:
           path: dist/
 
   publish:
+    name: Publish to PyPI
     runs-on: ubuntu-latest
     if: github.event_name == 'release'
     needs: [build]
     permissions:
-      id-token: write
+      id-token: write # Required for trusted publishing to PyPI.
     environment:
       name: pypi
       url: https://pypi.org/p/conda-index
