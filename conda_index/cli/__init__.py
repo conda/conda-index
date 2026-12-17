@@ -33,6 +33,12 @@ def configure_parser(parser: argparse.ArgumentParser) -> argparse.ArgumentParser
     )
 
     parser.add_argument(
+        "--cache-dir",
+        help="Store metadata caches under this directory instead of the channel "
+        "directory. Use a separate cache directory for each channel.",
+    )
+
+    parser.add_argument(
         "--subdir",
         action="append",
         help="Subdir to index. Accepts multiple.",
@@ -235,6 +241,7 @@ def run(parsed_args: argparse.Namespace) -> None:
         patch_generator=parsed_args.patch_generator,
         subdir=parsed_args.subdir,
         output=parsed_args.output,
+        cache_dir=parsed_args.cache_dir,
         channeldata=parsed_args.channeldata,
         verbose=parsed_args.verbose,
         threads=parsed_args.threads,
@@ -285,6 +292,7 @@ def _main_impl(
     html_dependencies: bool = False,
     update_only: bool = False,
     repodata_next: bool = False,
+    cache_dir: str | None = None,
 ) -> None:
     """Implementation of the main CLI logic."""
     logutil.configure()
@@ -293,6 +301,9 @@ def _main_impl(
 
     if output:
         output = os.path.expanduser(output)
+
+    if cache_dir is not None:
+        cache_dir = os.path.expanduser(cache_dir)
 
     if not write_monolithic:
         # --current-repodata, --run-exports, and --channeldata are only supported with --write-monolithic
@@ -331,6 +342,7 @@ def _main_impl(
         os.path.expanduser(dir),
         channel_name=channel_name,
         output_root=output,
+        cache_root=cache_dir,
         subdirs=subdir,
         write_bz2=bz2,
         write_zst=zst,

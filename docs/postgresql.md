@@ -42,3 +42,8 @@ stored in the same database. `conda_index` creates a random prefix in
 `[DIR]/.cache/cache.json` to differentiate this channel from any others that may
 be stored in the same PostgreSQL database. Each package name is stored with the
 format `<prefix>/<subdir>/<package>.conda` in a single database.
+
+With `--cache-dir <cache-root>`, the identifier file is stored at
+`<cache-root>/.cache/cache.json`. Package metadata remains in PostgreSQL. Use a
+separate cache root for each channel and preserve this file between runs to keep
+using the same database prefix. An empty cache root creates a new prefix.

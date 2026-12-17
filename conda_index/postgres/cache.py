@@ -86,7 +86,7 @@ class PsqlCache(BaseCondaIndexCache):
             include_stages=include_stages,
             **kwargs,
         )
-        self.db_filename = self.channel_root / ".cache" / "cache.json"
+        self.db_filename = self.cache_root / ".cache" / "cache.json"
         self.db_url = db_url
 
         # each on-disk location gets a unique (random) prefix in the shared database
