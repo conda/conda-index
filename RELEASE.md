@@ -10,7 +10,7 @@
 # Release Process
 
 > [!NOTE]
-> Throughout this document are references to the version number as `MAJOR.MINOR.PATCH`, this should be replaced with the correct version number. Do **not** prefix the version with a lowercase `v`.
+> Throughout this document are references to the version number as `YY.MM.MICRO`, this should be replaced with the correct version number. Do **not** prefix the version with a lowercase `v`.
 
 ## 1. Open the release issue.
 
@@ -21,14 +21,14 @@ Create a release issue using the template below. After creating it, pin it for e
 
 #### Title:
 ```markdown
-Release `MAJOR.MINOR.PATCH`
+Release `YY.MM.MICRO`
 ```
 
 #### Body:
 ```markdown
 ### Summary
 
-Placeholder for `conda-index MAJOR.MINOR.PATCH` release.
+Placeholder for `conda-index YY.MM.MICRO` release.
 
 | Pilot | <pilot> |
 |---|---|
@@ -46,8 +46,8 @@ Placeholder for `conda-index MAJOR.MINOR.PATCH` release.
 - [ ] [Complete outstanding PRs][milestone]
 - [ ] Create release PR (see [release process][process])
 - [ ] Create Zulip thread on [#releases][zulip]
-    - [ ] Announce `MAJOR.MINOR.PATCH` in-progress
-- [ ] [Publish release][releases]
+    - [ ] Announce `YY.MM.MICRO` in-progress
+- [ ] Push the `YY.MM.MICRO` tag and complete the release workflow
 - [ ] Bump/update feedstocks
     - [ ] [Anaconda, Inc.'s feedstock][main]
     - [ ] [conda-forge feedstock][conda-forge]
@@ -66,13 +66,13 @@ Placeholder for `conda-index MAJOR.MINOR.PATCH` release.
 
 2. Ensure the `[//]: # (current developments)` marker is present at the top of `CHANGELOG.md` on `main`.
 
-3. Run the **Prepare release notes** workflow with `MAJOR.MINOR.PATCH` as the `version` input:
+3. Run the **Prepare release notes** workflow with `YY.MM.MICRO` as the `version` input:
 
     ```bash
-    $ gh workflow run prepare-release.yml --ref main -f version=MAJOR.MINOR.PATCH
+    $ gh workflow run prepare-release.yml --ref main -f version=YY.MM.MICRO
     ```
 
-    The workflow aggregates the `news/` fragments into a new `CHANGELOG.md` entry, removes the consumed fragments, computes first-time contributions, and opens a `release-notes-MAJOR.MINOR.PATCH` PR targeting `main`.
+    The workflow aggregates the `news/` fragments into a new `CHANGELOG.md` entry, removes the consumed fragments, computes first-time contributions, and opens a `release-notes-YY.MM.MICRO` PR targeting `main`.
 
 > [!NOTE]
 > The workflow regenerates the release PR branch from `main` on every run. If you re-run it for the same version, repeat the contributors step below afterwards.
@@ -95,16 +95,16 @@ Install [`rever`][rever docs] using whatever your project defines (e.g., a conda
 
     ```bash
     $ git fetch origin
-    $ git switch release-notes-MAJOR.MINOR.PATCH
+    $ git switch release-notes-YY.MM.MICRO
     ```
 
-3. Run `rever --activities authors --force MAJOR.MINOR.PATCH`:
+3. Run `rever --activities authors --force YY.MM.MICRO`:
 
     > **Note:**
     > Include `--force` when re-running any rever command for the same version; without it, rever skips already-completed activities.
 
     ```bash
-    $ rever --activities authors --force MAJOR.MINOR.PATCH
+    $ rever --activities authors --force YY.MM.MICRO
     ```
 
     - If rever reports unknown authors, add or update entries in `.authors.yml` (new contributors get a new entry; existing contributors using a new name/email get an `aliases`/`alternate_emails` addition).
@@ -127,11 +127,36 @@ Install [`rever`][rever docs] using whatever your project defines (e.g., a conda
 
 ## 4. Wait for review and approval of the release PR.
 
-## 5. Merge the release PR and publish the release.
+## 5. Merge the release PR and push the version tag.
 
-After the release PR is reviewed and merged, go to the [releases page][new release], create the release with the release notes from the `MAJOR.MINOR.PATCH` entry in `CHANGELOG.md`, and publish.
+Follow the [repository-specific publishing instructions](RELEASE_PUBLISHING.md) to complete any required setup before pushing the tag.
 
-## 6. Bump [Anaconda Recipes][Anaconda Recipes] and [conda-forge][conda-forge] feedstocks to use `MAJOR.MINOR.PATCH`.
+After the release PR is reviewed and merged, fetch `main`:
+
+```bash
+git fetch origin main
+```
+
+Confirm that `origin/main` is the intended release commit and that its required checks have passed. Then [create the release][new release] and **save as draft**:
+
+| Field | Value |
+|---|---|
+| Choose a tag | `YY.MM.MICRO` |
+| Target | `main` |
+| Body | copy/paste the `YY.MM.MICRO` entry from `CHANGELOG.md` |
+
+> **Note:** Leave this release as a draft. The publishing workflow publishes it after its package publication steps succeed.
+
+Create and push a signed version tag:
+
+```bash
+git tag -s YY.MM.MICRO origin/main -m "Release YY.MM.MICRO"
+git push origin YY.MM.MICRO
+```
+
+Follow the publishing workflow and complete any required approvals. The workflow publishes the draft release after its package publication steps succeed. Verify the published assets before updating feedstocks.
+
+## 6. Bump [Anaconda Recipes][Anaconda Recipes] and [conda-forge][conda-forge] feedstocks to use `YY.MM.MICRO`.
 
 Open a PR to bump the Anaconda Recipes feedstock.
 
