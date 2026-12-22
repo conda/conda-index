@@ -1,5 +1,37 @@
 [//]: # (current developments)
 
+## 26.12.0 (2026-12-22)
+
+### Enhancements
+
+* Add a persistent, server-controlled `indexed_timestamp` to package records. (#341)
+
+### Docs
+
+* Document indexed timestamps and v3 revision bounds. (#341)
+* Use `conda-sphinx-theme` and task-oriented navigation for the documentation
+  site, and fail documentation builds on warnings. (#355)
+
+### Other
+
+* Replace the deprecated `conda.exports.Resolve` with a small local package index in `current_repodata.py`. (#380)
+* Set up Miniconda explicitly in the documentation build instead of using the copy preinstalled on the runner, which the Ubuntu 26.04 images no longer include. (#382)
+* Skip PostgreSQL tests in the weekly canary run, which has no PostgreSQL installation, and open or update an issue when that run fails. (#382)
+* Drop Python 3.10 support. (#388)
+* Scan GitHub Actions workflows with zizmor in pre-commit. (#398, #403)
+* Align the release process with conda infrastructure, including the on-demand release workflow. (#407)
+
+### Contributors
+
+* @conda-bot
+* @danyeaw
+* @dependabot[bot]
+* @ForgottenProgramme made their first contribution in <https://github.com/conda/conda-index/pull/272>
+* @jezdez
+* @kenodegard
+* @pre-commit-ci[bot]
+
+
 ## 0.13.0 (2026-09-01)
 
 ### Enhancements
