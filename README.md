@@ -45,6 +45,8 @@ cd conda-index
 pytest
 ```
 
+Pull requests that change behavior need a news entry. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the steps.
+
 ## Parallelism
 
 This version of conda-index continues indexing packages from other subdirs while

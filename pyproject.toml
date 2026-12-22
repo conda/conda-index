@@ -58,6 +58,7 @@ test = [
 [project.scripts]
 
 [project.urls]
+Changelog = "https://github.com/conda/conda-index/blob/main/CHANGELOG.md"
 Home = "https://github.com/conda/conda-index"
 
 [tool.codespell]
@@ -86,6 +87,25 @@ source = "vcs"
 
 [tool.hatch.version.raw-options]
 local_scheme = "dirty-tag"
+
+[tool.pixi.environments]
+release = { features = ["release"], no-default-feature = true }
+
+[tool.pixi.feature.release.dependencies]
+hatch-vcs = ">=0.2.0"
+hatchling = ">=1.12.2"
+python = ">=3.13,<3.15"
+python-build = ">=1.2"
+rever = "*"
+twine = ">=6.1"
+
+[tool.pixi.feature.release.tasks]
+build = "python -m build --no-isolation"
+check-dist = "python -m twine check --strict dist/*"
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-arm64", "osx-64", "win-64"]
 
 [tool.pytest.ini_options]
 filterwarnings = [
