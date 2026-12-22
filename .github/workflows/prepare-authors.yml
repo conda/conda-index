@@ -1,0 +1,30 @@
+# edit this in https://github.com/conda/infrastructure
+
+name: Prepare authors
+
+on:
+  # https://crontab.guru/#0_3_*_*_1
+  schedule:
+    - cron: '0 3 * * 1'
+
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Prepare authors
+    if: '!github.event.repository.fork'
+    runs-on: ubuntu-slim
+    steps:
+      - name: Prepare Authors
+        uses: conda/actions/prepare-authors@a1d166f400edfdab4760d354644be1d36bf74f43 # v26.12.2
+        with:
+          token: ${{ secrets.RELEASE_TOKEN }} # zizmor: ignore[secrets-outside-env] Release automation token; environment policy unchanged.
+          since: tag
+          base-branch: main
