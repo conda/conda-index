@@ -1912,7 +1912,7 @@ def test_index_noarch_with_wheels(testing_workdir, cache_class, v3_repodata, req
                     "version": "0.115.6",
                     "build": "py3_none_any_0",
                     "build_number": 0,
-                    "depends": ["python >=3.8"],
+                    "depends": ['python[version=">=3.8"]'],
                     "fn": "mypkg-0.115.6-py3-none-any.whl",
                     "sha256": "e9240b29e36fa8f4bb7290316988e90c381e5092e0cbe84e7818cc3713bcf305",
                     "size": 94843,
@@ -2080,9 +2080,9 @@ def test_index_with_invalid_indexed_packages(
     )
 
     v3_section = channel_index._extract_indexed_packages_v3(test_indexed_packages)
-    assert (
-        v3_section["tar.bz2"]["mypkg1-0.115.6-py3_none_any_0"]
-        == test_indexed_packages.packages["mypkg1-0.115.6-py3_none_any_0.tar.bz2"]
-    )
+    source = test_indexed_packages.packages["mypkg1-0.115.6-py3_none_any_0.tar.bz2"]
+    emitted = v3_section["tar.bz2"]["mypkg1-0.115.6-py3_none_any_0"]
+    assert source["depends"] == ["python >=3.8"]
+    assert emitted["depends"] == ['python[version=">=3.8"]']
     assert v3_section["conda"] == {}
     assert v3_section["whl"] == {}

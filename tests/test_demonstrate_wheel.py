@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from conda_index.index import ChannelIndex
+from conda_index.index.matchspec import v3_record
 from conda_index.utils import CONDA_PACKAGE_EXTENSIONS
 
 HERE = Path(__file__).parent
@@ -83,8 +84,8 @@ def test_demonstrate_wheel(tmp_path: Path):
     assert (tmp_path / "noarch" / "repodata.json").exists()
 
     output = json.loads((tmp_path / "noarch" / "repodata.json").read_text())
-
-    # other details differ
     for record in output["v3"]["whl"].values():
         assert isinstance(record.pop("indexed_timestamp"), int)
-    assert output["v3"]["whl"] == input["v3"]["whl"]
+    assert output["v3"]["whl"] == {
+        key: v3_record(record) for key, record in input["v3"]["whl"].items()
+    }
