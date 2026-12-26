@@ -27,6 +27,9 @@ python -m conda_index <path to channel directory>
 ```
 An equivalent `conda` subcommand, `conda index`, is also available.
 
+To create a local channel from Python wheels (`.whl`) downloaded from PyPI,
+see [`conda pypi index`](https://conda.github.io/conda-pypi/reference/commands/index_subcommand/).
+
 ## Run for debugging
 
 ```sh
