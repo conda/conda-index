@@ -12,7 +12,7 @@ $ conda index <path-to-channel>
 ```
 
 ```{hint} Good to know
-If you want to create a channel from downloaded wheel files, you can use the
+If you want to create a channel from local wheel files, you can use the
 [`conda pypi index`](https://conda.github.io/conda-pypi/reference/commands/index_subcommand/)
 command.
 ```
