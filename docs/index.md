@@ -11,12 +11,10 @@ including `noarch`, then create the index:
 $ conda index <path-to-channel>
 ```
 
-If you downloaded Python wheels (`.whl`) from PyPI into `./wheels`, the
+```{hint} Good to know
+If you want to create a channel from downloaded wheel files, you can use the
 [`conda pypi index`](https://conda.github.io/conda-pypi/reference/commands/index_subcommand/)
-command from `conda-pypi` creates a local conda channel in that directory.
-
-```console
-$ conda pypi index ./wheels
+command.
 ```
 
 ## Explore the documentation
